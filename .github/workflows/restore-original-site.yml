@@ -1,0 +1,54 @@
+name: Restore original NewsomMovers website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the safe restoration branch
+        uses: actions/checkout@v4
+        with:
+          ref: restore-original-site
+          fetch-depth: 0
+
+      - name: Download and verify original Higgsfield backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            'https://d2ol7oe51mr4n9.cloudfront.net/user_3Lx39YT0CKXfeKTsZPLKN0EpvNq/f7cfb558-6a7a-42ac-ac17-e8ff6337fe6d.gz' \
+            --output /tmp/NewsomMovers-Higgsfield-Backup-2026-12-21.tar.gz
+          echo '8ec959fc900dfa562b201ebb879cc328d6c3b37feca4894bc3980314c3e1dbd0  /tmp/NewsomMovers-Higgsfield-Backup-2026-12-21.tar.gz' | sha256sum --check
+          mkdir -p /tmp/newsommovers-restore
+          tar -xzf /tmp/NewsomMovers-Higgsfield-Backup-2026-12-21.tar.gz -C /tmp/newsommovers-restore
+          test -f /tmp/newsommovers-restore/app/package.json
+          test -f /tmp/newsommovers-restore/app/src/routes/index.tsx
+
+      - name: Restore original project files on safe branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -a /tmp/newsommovers-restore/. .
+          test -f app/package.json
+          test -f app/src/routes/index.tsx
+          echo "Original project restored. File count:"
+          find . -type f -not -path './.git/*' | wc -l
+
+      - name: Commit restored source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then
+            echo 'No file changes to commit.'
+          else
+            git commit -m 'Restore complete original NewsomMovers website from verified backup'
+            git push origin HEAD:restore-original-site
+          fi
