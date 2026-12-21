@@ -30,6 +30,8 @@ jobs:
           echo '8ec959fc900dfa562b201ebb879cc328d6c3b37feca4894bc3980314c3e1dbd0  /tmp/NewsomMovers-Higgsfield-Backup-2026-12-21.tar.gz' | sha256sum --check
           mkdir -p /tmp/newsommovers-restore
           tar -xzf /tmp/NewsomMovers-Higgsfield-Backup-2026-12-21.tar.gz -C /tmp/newsommovers-restore
+          # Keep workflow files managed separately; the connected GitHub app cannot grant workflow-file writes.
+          rm -rf /tmp/newsommovers-restore/.github
           test -f /tmp/newsommovers-restore/app/package.json
           test -f /tmp/newsommovers-restore/app/src/routes/index.tsx
 
