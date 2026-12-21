@@ -1,7 +1,11 @@
 name: Restore original NewsomMovers website
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - restore-original-site
+    paths:
+      - .github/workflows/restore-original-site.yml
 
 permissions:
   contents: write
