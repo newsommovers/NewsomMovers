@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "newsommovers",
+  "name": "newsommovers-preview",
   "main": "dist/server/server.js",
   "compatibility_date": "2026-12-21",
   "compatibility_flags": ["nodejs_compat"],
