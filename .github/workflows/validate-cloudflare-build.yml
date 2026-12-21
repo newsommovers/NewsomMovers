@@ -1,0 +1,34 @@
+name: Validate NewsomMovers Cloudflare build
+
+on:
+  push:
+    branches:
+      - restore-original-site
+    paths:
+      - 'app/**'
+      - '.github/workflows/validate-cloudflare-build.yml'
+  pull_request:
+    branches:
+      - main
+      - Main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Check UI contracts, types and production build
+        run: bun run build
